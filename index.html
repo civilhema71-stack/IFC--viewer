@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>عارض IFC</title>
+<meta name="claude:search" content="عارض نماذج BIM بصيغة IFC يعمل في المتصفح بواجهة عربية، يشبه تريمبل كونكت. يفتح ملفات IFC ويعرضها ثلاثية الأبعاد مع شجرة العناصر والخصائص والقطاعات والقياس الدقيق والتعارضات والكميات وملاحظات BCF. IFC viewer, BIM model viewer.">
+<meta name="theme-color" content="#00a86b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عارض IFC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#0c1512;--mute:#55625d;--line:#dfe6e3;--panel:#ffffff;--soft:#f2f6f4;--acc2:#007a4e;--view:#e7ecea;--acc:#00a86b;--pink:#ffd6e0;--warn:#e0532f;--sh:0 6px 24px rgba(0,30,20,.14);--selbg:#d7f3e7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#04140d;--ink:#e8f3ee;--mute:#9db3aa;--line:#1c3329;--panel:#08201a;--soft:#0d2a21;--acc2:#3fd69b;--view:#0b1a15;--selbg:#124232}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#04140d;--ink:#e8f3ee;--mute:#9db3aa;--line:#1c3329;--panel:#08201a;--soft:#0d2a21;--acc2:#3fd69b;--view:#0b1a15;--selbg:#124232}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--acc);padding:0}
+input[type=range]{padding:0;accent-color:var(--acc)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num,.ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#app{display:grid;grid-template-rows:auto 1fr;height:100dvh;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--acc);color:#fff}
+header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700}
+header .by{font-size:13px;opacity:.9}
+header .sp{flex:1}
+header button{background:rgba(255,255,255,.16);border:0;border-radius:10px;color:#fff;padding:8px 12px;display:flex;gap:6px;align-items:center;min-height:40px}
+header button:hover{background:rgba(255,255,255,.28)}
+main{display:grid;grid-template-columns:1fr minmax(300px,380px);min-height:0}
+#view{position:relative;background:var(--view);min-height:0;overflow:hidden;touch-action:none}
+#view canvas.gl{display:block;width:100%;height:100%}
+.labels{position:absolute;inset:0;pointer-events:none}
+.mlabel{background:#0c1512;color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;white-space:nowrap;direction:ltr;pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mlabel.sub{background:#fff;color:#0c1512;border:1px solid #0c1512}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--warn);color:#fff;display:grid;place-items:center;font-size:12px;pointer-events:auto;cursor:pointer;border:2px solid #fff}
+.pin span{transform:rotate(45deg)}
+.viewcube{position:absolute;top:10px;left:10px;width:110px;height:110px;cursor:pointer}
+#tools{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-radius:14px;padding:6px;box-shadow:var(--sh);max-height:calc(100% - 20px);overflow:auto;scrollbar-width:none}
+#tools button,.ib{width:44px;height:44px;border:0;border-radius:10px;background:transparent;display:grid;place-items:center;color:var(--ink);position:relative;flex:none}
+#tools button:hover,.ib:hover{background:var(--soft)}
+#tools button.on{background:var(--acc);color:#fff}
+#tools hr{border:0;border-top:1px solid var(--line);margin:2px 4px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#0c1512;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;max-width:90%;text-align:center;display:none;z-index:4}
+#snapdot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid #ff3d7f;pointer-events:none;display:none;z-index:3}
+#snapdot.vertex{border-radius:2px;background:rgba(255,61,127,.25)}#snapdot.mid{transform:rotate(45deg)}#snapdot.edge{border-radius:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:#ff3d7f}#snapdot.face{border-radius:50%}
+#walkpad{position:absolute;bottom:16px;right:70px;display:none;grid-template-columns:repeat(3,52px);gap:6px;z-index:4}
+#walkpad button{height:52px;border:0;border-radius:12px;background:var(--panel);box-shadow:var(--sh);font-size:20px}
+#markup{position:absolute;inset:0;display:none;z-index:5;cursor:crosshair;touch-action:none}
+#markbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;gap:4px;background:var(--panel);padding:6px;border-radius:12px;box-shadow:var(--sh);z-index:6;flex-wrap:wrap;justify-content:center;max-width:95%}
+#markbar button{min-width:44px;height:40px;border:0;border-radius:8px;background:var(--soft);padding:0 10px}
+#markbar button.on{background:var(--acc);color:#fff}
+#markbar input[type=color]{width:44px;height:40px;padding:2px}
+#drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:2}
+#drop .card{background:var(--panel);border-radius:18px;padding:28px 26px;max-width:460px;box-shadow:var(--sh)}
+#drop h2{font-size:32px;line-height:1.05;margin:0 0 8px}
+#drop p{color:var(--mute);margin:0 0 18px}
+.btn{border:0;border-radius:10px;background:var(--acc);color:#fff;padding:10px 16px;min-height:44px;font-weight:500;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.btn.warn{background:var(--warn)}
+.btn:disabled{opacity:.5}
+#drop.over .card{outline:3px dashed var(--acc)}
+#panel{background:var(--panel);border-inline-start:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
+#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+#tabs button{flex:none;border:0;background:transparent;padding:8px 10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);border-bottom:3px solid transparent;min-width:58px}
+#tabs button.on{color:var(--acc2);border-bottom-color:var(--acc)}
+#pbody{overflow:auto;padding:12px 14px 40px}
+#pbody h3{font-size:17px;margin:14px 0 8px}
+#pbody h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.row>.ib,.row>.btn,.row>input[type=checkbox]{flex:none}
+.muted{color:var(--mute);font-size:13px}
+.list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.li{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:6px 8px;min-height:44px}
+.li .t{flex:1;overflow:hidden;text-overflow:ellipsis}
+.li.on{outline:2px solid var(--acc)}
+.tree{font-size:14px}
+.tn{display:flex;align-items:center;gap:4px;min-height:32px;border-radius:6px;padding-inline-start:calc(var(--d)*14px)}
+.tn:hover{background:var(--soft)}
+.tn.sel{background:var(--selbg)}
+.tn .tw{width:22px;height:22px;border:0;background:transparent;display:grid;place-items:center;color:var(--mute);flex:none}
+.tn .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.tn .cl{color:var(--mute);font-size:12px;flex:none}
+.tn input{flex:none;width:16px;height:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:start;vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.v{direction:ltr;text-align:right;word-break:break-word}
+details.ps{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+details.ps summary{padding:8px 10px;background:var(--soft);cursor:pointer;font-weight:500}
+details.ps table{margin:0}
+details.ps td{padding:5px 10px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--pink);color:#4a1022}
+.tag.g{background:var(--selbg);color:var(--acc2)}
+.big{font-size:28px;font-weight:700;line-height:1.1;direction:ltr;text-align:right}
+.sw{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+label.c{display:flex;gap:8px;align-items:center;min-height:36px}
+#prog{position:absolute;inset:0;display:none;place-items:center;background:rgba(4,20,13,.45);z-index:9}
+#prog .card{background:var(--panel);border-radius:16px;padding:20px 22px;width:min(360px,90%)}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+dialog{border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,94vw);max-height:90vh;box-shadow:var(--sh)}
+dialog::backdrop{background:rgba(4,20,13,.5)}
+dialog .dh{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:8px}
+dialog .dh b{flex:1;font-size:17px}
+dialog .db{padding:14px 16px;overflow:auto;max-height:calc(90vh - 130px)}
+dialog .df{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);justify-content:flex-start;flex-wrap:wrap}
+dialog img{max-width:100%;border-radius:10px;display:block}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0c1512;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;max-width:90vw}
+.issue img{width:72px;height:50px;object-fit:cover;border-radius:6px;flex:none}
+.st-Open{background:#ffe1d6;color:#7a2200}.st-InProgress{background:#fff2c2;color:#5a4300}.st-Resolved{background:#d7f3e7;color:#00543a}.st-Closed{background:#e4e7e6;color:#333}
+#panelToggle{display:none}
+@media (max-width:820px){
+ main{grid-template-columns:1fr;grid-template-rows:1fr auto}
+ #panel{border:0;border-top:1px solid var(--line);height:46dvh;padding-bottom:env(safe-area-inset-bottom)}
+ #panel.min{height:auto}#panel.min #pbody{display:none}
+ #tools{top:auto;bottom:10px;right:10px;left:10px;flex-direction:row;overflow-x:auto;max-height:none}
+ #tools hr{border-top:0;border-left:1px solid var(--line);margin:4px 2px}
+ .viewcube{width:84px;height:84px}
+ header{padding:6px 10px}header h1{font-size:18px}header .by{display:none}
+ header button span{display:none}
+ #walkpad{bottom:74px;right:10px}
+ #panelToggle{display:grid}
+ .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div><h1>عارض IFC</h1><div class="by">إعداد ابراهيم عماره</div></div>
+  <div class="sp"></div>
+  <button id="openBtn" aria-label="فتح ملف IFC"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg><span>فتح IFC</span></button>
+  <button id="panelToggle" aria-label="إظهار أو إخفاء اللوحة"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <input id="file" type="file" multiple hidden>
+  <input id="file2" type="file" hidden>
+</header>
+<main>
+  <div id="view">
+    <div id="drop"><div class="card">
+      <h2>افتح نموذج IFC</h2>
+      <p>اسحب ملف IFC هنا أو اختاره من جهازك. تقدر تفتح أكتر من ملف مع بعض (معماري وإنشائي وكهروميكانيك) ويتركبوا على نفس الإحداثيات.</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="openBig">اختار ملف IFC</button><button class="btn alt" id="sampleBtn">جرّب نموذج تجريبي</button></div>
+      <p class="muted" style="margin:14px 0 0">الملف بيتفتح على جهازك ومش بيترفع على أي سيرفر.</p>
+    </div></div>
+    <div id="tools"></div>
+    <div id="hint"></div>
+    <div id="snapdot"></div>
+    <div id="walkpad"></div>
+    <canvas id="markup"></canvas>
+    <div id="markbar"></div>
+    <div id="prog"><div class="card"><b id="progT">جاري الفتح</b><div class="bar"><i id="progB"></i></div><div class="muted" id="progS"></div></div></div>
+  </div>
+  <aside id="panel"><nav id="tabs"></nav><div id="pbody"></div></aside>
+</main>
+</div>
+<dialog id="dlg"><div class="dh"><b id="dlgT"></b><button class="ib" id="dlgX" aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>
