@@ -138,6 +138,9 @@ dialog img{max-width:100%;border-radius:10px;display:block}
  .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[dir=ltr] td.v,[dir=ltr] .big{text-align:left}
+#langSel{width:auto;flex:none;padding:6px 8px;font-size:13px;border-radius:10px;background:rgba(255,255,255,.16);border:0;color:#fff;min-height:40px}
+#langSel option{color:#111;background:#fff}
 </style>
 </head>
 <body>
@@ -145,6 +148,7 @@ dialog img{max-width:100%;border-radius:10px;display:block}
 <header>
   <div><h1>عارض IFC</h1><div class="by">إعداد ابراهيم عماره</div></div>
   <div class="sp"></div>
+  <select id="langSel" aria-label="Language"></select>
   <button id="openBtn" aria-label="فتح ملف IFC"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg><span>فتح IFC</span></button>
   <button id="panelToggle" aria-label="إظهار أو إخفاء اللوحة"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <input id="file" type="file" multiple hidden>
