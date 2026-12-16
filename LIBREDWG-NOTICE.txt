@@ -1,0 +1,5 @@
+This folder holds @mlightcad/libredwg-web 0.9.12 (LibreDWG compiled to WebAssembly),
+licensed under the GNU General Public License v3.0 or later.
+Source: https://www.npmjs.com/package/@mlightcad/libredwg-web and https://www.gnu.org/software/libredwg/
+Change made here: dist/libredwg-web.js keeps the proxy graphics of objects from add-ons
+(such as Civil 3D) instead of dropping them (search for "ifc-viewer").
