@@ -68,14 +68,16 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
    <button data-go="tour">ابدأ الجولة<span class="en">Start the tour</span></button>
    <button data-go="walk">تجول بنفسك<span class="en">Walk around</span></button>
    <button data-go="free">عرض حر<span class="en">Free view</span></button>
+   <button id="vr" hidden>ادخل بالنظارة<span class="en">Enter VR</span></button>
   </div>
   <button id="inst" hidden>ثبته كتطبيق يعمل بدون إنترنت<span class="en">Install as an app that works offline</span></button>
  </div>
 </section>
 <style>
 #inst{min-height:50px;padding:6px 18px;font-weight:700;font-size:16px;line-height:1.3;border:2px solid rgba(255,255,255,.4);border-radius:14px}#inst .en{display:block;font-size:12.5px;font-weight:600}
-#off{position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(22,26,28,.92);border-radius:12px;padding:7px 16px;text-align:center;font-size:14px;font-weight:700;line-height:1.35;width:max-content;max-width:calc(100vw - 230px)}
+#off{position:fixed;z-index:10;pointer-events:none;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(22,26,28,.92);border-radius:12px;padding:7px 16px;text-align:center;font-size:14px;font-weight:700;line-height:1.35;width:max-content;max-width:calc(100vw - 24px)}
 #off .en{display:block;font-size:11.5px;color:#d9d5cc;font-weight:600}
+.m #off{top:auto;bottom:calc(92px + env(safe-area-inset-bottom))}
 #start:not([hidden]):not(.off)~#off{max-width:calc(100vw - 24px)}
 #how{position:fixed;inset:0;z-index:12;background:rgba(10,12,13,.78);display:grid;place-items:center;padding:20px}
 #how>div{background:#20272a;border-radius:18px;padding:22px 22px 24px;max-width:430px;width:100%}
@@ -95,6 +97,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </div></div>
 <canvas id="gl"></canvas>
 <div id="labels"></div>
+<svg id="ink" aria-hidden="true"></svg>
 <style>
 #top{position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:3}
 #top button{pointer-events:auto;background:var(--panel);border-radius:12px;min-height:46px;padding:4px 14px;font-weight:700;font-size:15px;line-height:1.2}
@@ -112,13 +115,16 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
 <div id="top" hidden>
  <button id="names" aria-pressed="true">الأسماء<span class="en">Names</span></button>
+ <button id="meas" aria-pressed="false">قياس<span class="en">Measure</span></button>
+ <button id="help">مساعدة<span class="en">Help</span></button>
+ <button id="vr2" hidden>النظارة<span class="en">VR</span></button>
  <button id="full">ملء الشاشة<span class="en">Full screen</span></button>
 </div>
 <div id="hint" class="off"></div>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <style>
 #cap{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));width:min(880px,calc(100vw - 24px));background:var(--panel);border-bottom:5px solid var(--accent);border-radius:14px;padding:10px 20px;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;transition:opacity .35s}
-#cap.off{opacity:0}
+#cap{pointer-events:none}#cap.off{opacity:0}
 #cap b{display:block;font-weight:800;font-size:clamp(17px,2.4vw,26px);line-height:1.35}
 #cap span{color:var(--soft);font-size:clamp(13px,1.6vw,17px);line-height:1.4;display:block}
 #cap .en{text-align:left}#cap .en b{font-weight:700;font-size:clamp(15px,2vw,22px)}#cap .en span{font-size:clamp(12.5px,1.4vw,15px)}
@@ -150,6 +156,50 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
  <input id="seek" type="range" min="0" step="1" value="0" aria-label="موضع الجولة">
  <button id="spd" aria-label="سرعة الجولة">1×</button>
 </div>
+<style>
+#ink{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;direction:ltr}
+#ink path{fill:none;stroke:#ffb469;stroke-width:2.4}#ink .um{stroke:rgba(0,0,0,.75);stroke-width:5}#ink .on{stroke:#7dff8a;stroke-width:3}
+#ink .ln{stroke:#ff9a3d;stroke-width:3}#ink .ul{stroke:rgba(0,0,0,.7);stroke-width:6}#ink .ln.live{stroke:#7dff8a;stroke-dasharray:9 6}
+#ink text{font:700 17px Montserrat,Arial;fill:#fff;stroke:#101415;stroke-width:5;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}#ink .kind{font:800 15px Cairo,Tahoma;fill:#b9ffc0}
+.m #labels button{pointer-events:none}
+#mbar{position:fixed;z-index:4;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(430px,calc(100vw - 20px));background:var(--panel);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+#mbar .row{display:flex;gap:6px}#mbar .row button{flex:1;min-height:42px;border-radius:10px;background:rgba(255,255,255,.12);font-weight:700;font-size:14.5px;line-height:1.15;white-space:nowrap}
+#mbar .row .en{display:block;font-size:11px;font-weight:600;color:var(--soft)}
+#mbar [data-s][aria-pressed=true]{box-shadow:inset 0 0 0 2px #7dff8a}#mbar [data-s][aria-pressed=false]{opacity:.55}#mbar button:disabled{opacity:.4}
+#mres p{margin:0}#mres .ask{font-weight:800;font-size:17px}#mres .tip{font-size:13.5px;color:var(--soft)}
+#mres .tot{display:flex;gap:14px;align-items:flex-end;margin-bottom:4px}#mres .tot small{display:block;font-size:12px;line-height:1.3;color:var(--soft)}#mres .tot strong{display:block;font-size:17px;line-height:1.3;white-space:nowrap}#mres .tot .big strong{font-size:27px;color:#ffc48a}
+#mres .tot .en{text-align:right}#mres .pt{display:flex;flex-wrap:wrap;gap:2px 9px;font-size:13px;line-height:1.55}#mres .pt b{color:#ffb469;font-family:Montserrat}#mres .pt .k{color:#b9ffc0;font-weight:700}#mres .pt .en{white-space:pre}
+#guide{position:fixed;z-index:8;inset:0;background:#1b2022;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));touch-action:pan-y}
+#guide header{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto}#guide header button{min-width:72px;min-height:46px;border-radius:10px;background:rgba(255,255,255,.14);font-weight:700}
+#guide h2{margin:0;font-size:23px;font-weight:800}#guide section{max-width:760px;margin:18px auto 0}#guide h3{margin:0 0 4px;font-size:18px;font-weight:800;color:#ffc48a}#guide h3 .en{font-size:14px;margin-right:10px;color:var(--soft)}
+#guide dl{margin:0;display:grid;grid-template-columns:minmax(104px,auto) 1fr;gap:0 16px}#guide dt,#guide dd{margin:0;padding:8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:15.5px;line-height:1.5}#guide dt{font-weight:800}#guide dd{color:#ece8df}#guide dd .en{display:block;font-size:13px;color:var(--soft);text-align:right}
+@media(max-width:520px){#top button{padding:4px 9px;font-size:13.5px;white-space:nowrap}#top{gap:6px}}
+@media(max-height:480px){#mbar{top:64px;left:auto;right:12px;transform:none;width:330px;padding:8px 10px;gap:6px}#mbar .row button{min-height:38px}}
+</style>
+<div id="mbar" hidden>
+ <div id="mres"></div>
+ <div class="row" role="group" aria-label="نقاط الالتقاط"><button data-s="corner" aria-pressed="true">رأس<span class="en">Corner</span></button><button data-s="mid" aria-pressed="true">منتصف<span class="en">Midpoint</span></button><button data-s="center" aria-pressed="true">سنتر<span class="en">Center</span></button></div>
+ <div class="row"><button id="mundo">تراجع<span class="en">Undo</span></button><button id="mclear">مسح الكل<span class="en">Clear</span></button><button id="mend">إنهاء<span class="en">Done</span></button></div>
+</div>
+<div id="guide" hidden>
+ <header><h2>طريقة الاستخدام</h2><button>إغلاق</button></header>
+ <section><h3>القياس<span class="en">Measure</span></h3><dl>
+  <dt>ابدأ</dt><dd>اضغط «قياس»، ثم المس نقطتين، فتظهر المسافة والمسافة الأفقية وفرق المنسوب.<span class="en">Press Measure, then touch two points.</span></dd>
+  <dt>للدقة</dt><dd>اضغط مطولًا وحرّك إصبعك، فتظهر العلامة فوق الإصبع. ارفعه عندما تقف على النقطة الصحيحة.<span class="en">Hold and slide to aim, lift to place.</span></dd>
+  <dt>□ رأس</dt><dd>يلتقط أركان المباني والأرصفة والبلاطات.<span class="en">Corner</span></dd>
+  <dt>△ منتصف</dt><dd>يلتقط منتصف الضلع.<span class="en">Midpoint of an edge</span></dd>
+  <dt>○ سنتر</dt><dd>يلتقط مركز غطاء المنهول والعمود والشجرة والنافذة.<span class="en">Center of a cover, a pole, a tree or a window</span></dd>
+  <dt>الإحداثيات</dt><dd>تظهر E و N لكل نقطة. والمنسوب المسبوق بعلامة ≈ تقريبي من الموديل، ولا يغني عن الرفع المساحي.<span class="en">Levels marked ≈ are approximate, from the model.</span></dd></dl></section>
+ <section><h3>التنقل<span class="en">Moving around</span></h3><dl>
+  <dt>عرض حر</dt><dd>إصبع للدوران، وإصبعان للتحريك والتقريب، ونقرتان للاقتراب.<span class="en">One finger turns, two fingers move and zoom, double-tap gets closer.</span></dd>
+  <dt>تجول</dt><dd>العصا للمشي، واسحب الشاشة للنظر حولك.<span class="en">Stick to walk, drag to look around.</span></dd>
+  <dt>الجولة</dt><dd>جولة جاهزة، ويمكنك إيقافها أو الانتقال بين محطاتها.<span class="en">A ready tour you can pause or skip through.</span></dd></dl></section>
+ <section><h3>النظارة<span class="en">VR headset</span></h3><dl>
+  <dt>الدخول</dt><dd>افتح هذا الرابط من متصفح النظارة، ثم اضغط «ادخل بالنظارة».<span class="en">Open this link in the headset browser, then press Enter VR.</span></dd>
+  <dt>اليد اليسرى</dt><dd>العصا للمشي. وفوق اليد قائمة بكل الأوامر، ويخفيها زر Y. وزر X يعرض المشروع مصغرًا على طاولة.<span class="en">Stick walks, Y hides the menu, X shows the table-top model.</span></dd>
+  <dt>اليد اليمنى</dt><dd>العصا للدوران، والزناد للانتقال أو الاختيار، وزر A للمكان التالي، و B للسابق.<span class="en">Stick turns, trigger jumps or selects, A next place, B previous.</span></dd>
+  <dt>القياس</dt><dd>اضغط زر المقبض الجانبي في اليد اليمنى، ثم وجّه الشعاع واضغط الزناد على كل نقطة.<span class="en">Press the right grip, aim, and pull the trigger on each point.</span></dd></dl></section>
+</div>
 <div id="card" hidden></div>
 <nav id="modes" hidden aria-label="طريقة العرض">
  <button data-m="free">عرض حر<span class="en">Free view</span></button>
@@ -158,6 +208,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
  <button data-m="list">المناظر<span class="en">Views</span></button>
 </nav>
 <aside id="list" hidden></aside>
-<script type="module" src="app.js?v=7f55baa9c8"></script>
+<script type="module" src="app.js?v=fcca00dc5b"></script>
 </body>
 </html>
